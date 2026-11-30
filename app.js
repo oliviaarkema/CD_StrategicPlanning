@@ -2377,6 +2377,7 @@ function initTrends() {
 const PLAN_AREAS = {
   "Expand Raw Milk Production":                C.blue,
   "Expand Ice Cream Sales ($600k → $1.2M)":    "#8b5cf6",
+  "Expand Ice Cream Sales":                    "#8b5cf6",
   "Increase Half-Pint Production":             C.amber,
   "Improve Efficiencies":                      "#0d9488",
   "Pricing Improvements (all categories)":     C.kelly,
@@ -2393,13 +2394,13 @@ const PLAN_2027 = {
     { label:"Increase sales X%", seg:[[0,12]], when:"Full year 2027" },
   ],
   "Increase Half-Pint Production": [
-    { label:"160k → 300k units/week (avg) by March; school months only", seg:[[0,5],[8,12]], when:"Ramp to 300k/week by March; Jan–May and Sep–Dec (no summer production)" },
+    { label:"160k → 300k units/week (avg) by March", seg:[[0,5],[8,12]], when:"Ramp to 300k/week by March; Jan–May and Sep–Dec (no summer production)" },
   ],
   "Improve Efficiencies": [
-    { label:"Procurement / purchasing savings opportunities", seg:[[3,12]], ongoing:"after", when:"April/May 2027, ongoing" },
+    { label:"Procurement / purchasing savings opportunities", seg:[[0,12]], ongoing:"both", when:"Ongoing" },
     { label:"Improve plant and crop/cow efficiency by 5%", seg:[[3,12]], ongoing:"after", when:"April/May 2027, ongoing" },
     { label:"Lean efficiency study in the plant", level:2, seg:[[3,12]], ongoing:"after", when:"April/May 2027, ongoing" },
-    { label:"Manure management efficiencies", level:2, seg:[[3,12]], ongoing:"after", when:"April/May 2027, ongoing" },
+    { label:"Manure management efficiencies", level:2, seg:[[0,12]], ongoing:"both", when:"Ongoing" },
   ],
   "Pricing Improvements (all categories)": [
     { label:"Induce Cedar Crest to help us grow", seg:[[0,12]], ongoing:"after", when:"Ongoing" },
@@ -2410,7 +2411,7 @@ const PLAN_LONG_RANGE = {
   "Expand Raw Milk Production": [
     { label:"Add 500 cows + new barn & efficient milking parlor in Montague", seg:[[2028,2030]], when:"2028–2029" },
   ],
-  "Expand Ice Cream Sales ($600k → $1.2M)": [
+  "Expand Ice Cream Sales": [
     { label:"Establish 2 new farm store / ice cream shoppe locations", seg:[[2028,2029]], when:"2028" },
     { label:"Expand ice cream retail distribution by another 25%", seg:[[2028,2029]], when:"2028" },
     { label:"Establish 2 more (4 total) new locations", seg:[[2029,2030]], when:"2029" },
@@ -2486,6 +2487,8 @@ function renderGantt(canvasId, rows, xScale) {
       },
       scales:{
         x:{ ...xScale, grid:{color:gridColor()} },
+        // Mirror of the bottom axis so period labels also sit above the chart.
+        xTop:{ type:"linear", ...xScale, title:{display:false}, position:"top", grid:{drawOnChartArea:false} },
         y:{
           grid:{display:false},
           ticks:{
