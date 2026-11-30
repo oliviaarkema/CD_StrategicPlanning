@@ -2367,95 +2367,149 @@ function initTrends() {
 // ═══════════════════════════════════════════════════════════════════════════════
 //  STRATEGIC PLAN PRO FORMA
 // ═══════════════════════════════════════════════════════════════════════════════
-// Placeholder/example project roadmap, not a committed plan. Rows are grouped
-// under a bold, colored header row per project area (no bar of its own), with
-// that area's tasks indented underneath; [start,end] gives each bar's calendar-
-// year span (a single year if start===end). Calendar Year 2026 = Plan Year 0
-// (current planning year); Plan Year 1 = 2027, ... Plan Year 5 = 2031.
-const GANTT_AREAS = {
-  "Raw Milk":               C.blue,
-  "A2 Milk":                C.kelly,
-  "Regular (GMO) Milk":     C.amber,
-  "Expand Ice Cream":       "#8b5cf6",
-  "Efficiency Improvements":"#0d9488",
+// Rows are grouped under a bold, colored header row per strategic initiative (no
+// bar of its own), with that initiative's tasks indented underneath (level 1)
+// and sub-tasks indented further (level 2). Each task has one or more [start,end]
+// segments; "end" is exclusive. The 2027 chart uses month units (0 = Jan 1 2027,
+// 12 = Jan 1 2028); the long-range chart uses calendar-year units.
+// ongoing:"before" / "after" / "both" draws a white arrow at that bar edge.
+// "when" is the human-readable timing shown in the tooltip.
+const PLAN_AREAS = {
+  "Expand Raw Milk Production":                C.blue,
+  "Expand Ice Cream Sales ($600k → $1.2M)":    "#8b5cf6",
+  "Increase Half-Pint Production":             C.amber,
+  "Improve Efficiencies":                      "#0d9488",
+  "Pricing Improvements (all categories)":     C.kelly,
 };
-const GANTT_TASKS_BY_AREA = {
-  "Raw Milk": [
-    { label:"Add cows & milking (120 cows, 2 robots; ~1,250 total milking cows)", start:2026, end:2026 },
-    { label:"Add 500 cows + new barn & efficient milking parlor in Montague", start:2028, end:2029 },
+const PLAN_2027 = {
+  "Expand Raw Milk Production": [
+    { label:"Casey's additional-cow-per-robot test", seg:[[0,7]], ongoing:"before", when:"Ongoing through July 2027" },
+    { label:"Launch 120+ additional milking cows", seg:[[9,12]], ongoing:"after", when:"Starting October/November 2027" },
   ],
-  "A2 Milk": [
-    { label:"A2 market tests", start:2026, end:2026 },
-    { label:"Launch A2 Milk into key customers (target 20% of CL1)", start:2027, end:2027 },
+  "Expand Ice Cream Sales ($600k → $1.2M)": [
+    { label:"Hire customer relations; re-establish direct relationships with key retailers", seg:[[0,3]], when:"Q1 2027" },
+    { label:"Expand to alternative distributors", seg:[[3,12]], ongoing:"after", when:"April 2027, ongoing" },
+    { label:"Identify additional sales opportunities", seg:[[3,12]], ongoing:"after", when:"April 2027, ongoing" },
+    { label:"Increase sales X%", seg:[[0,12]], when:"Full year 2027" },
   ],
-  "Regular (GMO) Milk": [
-    { label:"Establish non-non GMO feed source(s)", start:2027, end:2027 },
+  "Increase Half-Pint Production": [
+    { label:"160k → 300k units/week (avg) by March; school months only", seg:[[0,5],[8,12]], when:"Ramp to 300k/week by March; Jan–May and Sep–Dec (no summer production)" },
   ],
-  "Expand Ice Cream": [
-    { label:"Add cows & milking (120 cows, 2 robots)", start:2026, end:2026 },
-    { label:"Research new store/shoppe locations; consider switching ice cream to A2", start:2027, end:2027 },
-    { label:"Expand CD ice cream retail distribution via CC by 25%", start:2027, end:2027 },
-    { label:"Establish 2 new farm store/ice cream shoppe locations", start:2028, end:2028 },
-    { label:"Expand distribution by another 25% (~55% total)", start:2028, end:2028 },
-    { label:"Establish 2 more (4 total) new locations", start:2029, end:2029 },
+  "Improve Efficiencies": [
+    { label:"Procurement / purchasing savings opportunities", seg:[[3,12]], ongoing:"after", when:"April/May 2027, ongoing" },
+    { label:"Improve plant and crop/cow efficiency by 5%", seg:[[3,12]], ongoing:"after", when:"April/May 2027, ongoing" },
+    { label:"Lean efficiency study in the plant", level:2, seg:[[3,12]], ongoing:"after", when:"April/May 2027, ongoing" },
+    { label:"Manure management efficiencies", level:2, seg:[[3,12]], ongoing:"after", when:"April/May 2027, ongoing" },
   ],
-  "Efficiency Improvements": [
-    { label:"Improve plant efficiency and crop/cow efficiency by 5% (of total cost)", start:2027, end:2027 },
+  "Pricing Improvements (all categories)": [
+    { label:"Induce Cedar Crest to help us grow", seg:[[0,12]], ongoing:"after", when:"Ongoing" },
+    { label:"Explore alternative distributors", seg:[[0,12]], ongoing:"after", when:"Ongoing" },
   ],
 };
-// Flatten into rows top-to-bottom, each area preceded by its own header row (no
-// bar) -- Chart.js renders a horizontal bar chart's category index 0 at the
-// top, so this array's order is already the chart's visual top-to-bottom order.
-const GANTT_ROWS = [];
-Object.entries(GANTT_TASKS_BY_AREA).forEach(([area, tasks]) => {
-  GANTT_ROWS.push({ area, label:area, isHeader:true });
-  tasks.forEach(t => GANTT_ROWS.push({ area, label:"  " + t.label, start:t.start, end:t.end }));
-});
-function initProforma() {
-  new Chart(document.getElementById("proformaGanttChart"), {
+const PLAN_LONG_RANGE = {
+  "Expand Raw Milk Production": [
+    { label:"Add 500 cows + new barn & efficient milking parlor in Montague", seg:[[2028,2030]], when:"2028–2029" },
+  ],
+  "Expand Ice Cream Sales ($600k → $1.2M)": [
+    { label:"Establish 2 new farm store / ice cream shoppe locations", seg:[[2028,2029]], when:"2028" },
+    { label:"Expand ice cream retail distribution by another 25%", seg:[[2028,2029]], when:"2028" },
+    { label:"Establish 2 more (4 total) new locations", seg:[[2029,2030]], when:"2029" },
+  ],
+};
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+// Flatten into rows top-to-bottom, each area preceded by its own header row.
+// Chart.js draws a horizontal bar chart's category index 0 at the top.
+function planRows(byArea) {
+  const rows = [];
+  Object.entries(byArea).forEach(([area, tasks]) => {
+    rows.push({ area, label:area, isHeader:true });
+    tasks.forEach(t => rows.push({ ...t, area, label:(t.level === 2 ? "        ↳ " : "   ") + t.label }));
+  });
+  return rows;
+}
+
+// Draws a small white arrowhead inside a bar's edge to mark ongoing work.
+const ganttOngoingPlugin = {
+  id:"ganttOngoing",
+  afterDatasetsDraw(chart, _args, opts) {
+    const rows = opts.rows; if (!rows) return;
+    const { ctx } = chart;
+    chart.data.datasets.forEach((ds, di) => {
+      const meta = chart.getDatasetMeta(di);
+      meta.data.forEach((bar, i) => {
+        const r = rows[i]; if (!r || !r.ongoing || ds.data[i] == null) return;
+        const segs = r.seg, last = di === segs.length - 1;
+        const { x, base, y, height } = bar.getProps(["x","base","y","height"], true);
+        const left = Math.min(x, base), right = Math.max(x, base);
+        const s = Math.min(6, height / 3);
+        ctx.save(); ctx.fillStyle = "rgba(255,255,255,.9)";
+        const tri = (tip, dir) => { ctx.beginPath(); ctx.moveTo(tip, y); ctx.lineTo(tip - dir*s*1.4, y - s); ctx.lineTo(tip - dir*s*1.4, y + s); ctx.closePath(); ctx.fill(); };
+        if ((r.ongoing === "after" || r.ongoing === "both") && last) tri(right - 5, 1);
+        if ((r.ongoing === "before" || r.ongoing === "both") && di === 0) tri(left + 5, -1);
+        ctx.restore();
+      });
+    });
+  },
+};
+
+function renderGantt(canvasId, rows, xScale) {
+  const nSeg = Math.max(...rows.map(r => r.seg ? r.seg.length : 0));
+  const colors = rows.map(r => PLAN_AREAS[r.area]);
+  return new Chart(document.getElementById(canvasId), {
     type:"bar",
     data:{
-      labels: GANTT_ROWS.map(r => r.label),
-      datasets: Object.entries(GANTT_AREAS).map(([area,color]) => ({
-        label: area,
-        data: GANTT_ROWS.map(r => (!r.isHeader && r.area === area) ? [r.start, r.end + 1] : null),
-        backgroundColor: color,
+      labels: rows.map(r => r.label),
+      // One dataset per segment index; grouped:false overlays them on the same row.
+      datasets: Array.from({length:nSeg}, (_, si) => ({
+        data: rows.map(r => (r.seg && r.seg[si]) ? r.seg[si] : null),
+        backgroundColor: colors,
         borderRadius: 4,
-        barPercentage: 0.9,
-        categoryPercentage: 0.9,
+        barPercentage: 0.75,
+        categoryPercentage: 1,
+        grouped: false,
       })),
     },
     options:{
       indexAxis:"y",
       responsive:true, maintainAspectRatio:false,
       plugins:{
-        legend:{position:"top"},
+        legend:{display:false},
+        ganttOngoing:{ rows },
         tooltip:{callbacks:{
-          title: items => items[0] ? GANTT_ROWS[items[0].dataIndex].area : "",
+          title: items => items[0] ? rows[items[0].dataIndex].area : "",
           label: item => {
-            const r = GANTT_ROWS[item.dataIndex];
-            const yr = r.start === r.end ? `${r.start}` : `${r.start}–${r.end}`;
-            return `${r.label.trim()} (${yr})`;
+            const r = rows[item.dataIndex];
+            return [r.label.replace(/^[\s↳]+/, ""), r.when];
           },
         }},
       },
       scales:{
-        x:{
-          min:2026, max:2032,
-          ticks:{ stepSize:1, callback:v => Number.isInteger(v) ? String(v) : "" },
-          grid:{color:gridColor()},
-          title:{display:true, text:"Calendar Year"},
-        },
+        x:{ ...xScale, grid:{color:gridColor()} },
         y:{
           grid:{display:false},
           ticks:{
             autoSkip:false,
-            font: ctx => ({ weight: GANTT_ROWS[ctx.index]?.isHeader ? "700" : "400" }),
-            color: ctx => GANTT_ROWS[ctx.index]?.isHeader ? GANTT_AREAS[GANTT_ROWS[ctx.index].area] : textColor(),
+            font: ctx => ({ weight: rows[ctx.index]?.isHeader ? "700" : "400" }),
+            color: ctx => rows[ctx.index]?.isHeader ? PLAN_AREAS[rows[ctx.index].area] : textColor(),
           },
         },
       },
     },
+    plugins:[ganttOngoingPlugin],
+  });
+}
+
+function initProforma() {
+  renderGantt("proformaGanttChart", planRows(PLAN_2027), {
+    min:0, max:12,
+    ticks:{ stepSize:1, callback:v => MONTHS[v] ?? "" },
+    title:{display:true, text:"2027"},
+  });
+  renderGantt("longRangeGanttChart", planRows(PLAN_LONG_RANGE), {
+    min:2028, max:2032,
+    ticks:{ stepSize:1, callback:v => Number.isInteger(v) && v < 2032 ? String(v) : "" },
+    title:{display:true, text:"Calendar Year"},
   });
 }
 

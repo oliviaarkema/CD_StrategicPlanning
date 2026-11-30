@@ -74,7 +74,7 @@
       <div class="catnav-sub">
         <button data-section="swot">Team SWOT Analysis</button>
         <button data-section="growth">Growth Opportunities</button>
-        <button data-section="proforma">Strategic Plan Pro Forma</button>
+        <button data-section="proforma">2027 Strategic Plan</button>
       </div>
     </div>
   </nav>
@@ -1703,17 +1703,28 @@
 ══════════════════════════════════════════════ -->
 <section id="sec-proforma" class="page-section">
   <div class="sec-head">
-    <h2>Strategic Plan Pro Forma</h2>
+    <h2>2027 Strategic Plan</h2>
   </div>
 
   <div class="panel">
     <div class="panel-head">
-      <h3>Pro-Forma Strategic Project Plan</h3>
-      <span class="hint">example / placeholder &mdash; timeline by calendar year</span>
+      <h3>2027 Strategic Project Plan</h3>
+      <span class="hint">monthly timeline, Jan&ndash;Dec 2027</span>
     </div>
     <div class="panel-body">
       <div class="chart-box h760 connected"><canvas id="proformaGanttChart"></canvas></div>
-      <p class="panel-note">Placeholder example only, not a committed plan. Each bar is one project task, colored by project area and positioned by the calendar year(s) it&rsquo;s targeted for; hover a bar for the full task description. Plan Year 1 = 2027 (the year after the current 2026 planning year), through Plan Year 5 = 2031.</p>
+      <p class="panel-note">Each bar is one task, colored by strategic initiative and positioned by the month(s) it&rsquo;s targeted for; hover a bar for timing details. A white arrow at a bar&rsquo;s edge means the work is ongoing beyond that point (started before 2027, or continuing past it). Half-pint production runs during school months only, so its bar skips June through August.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Long-Range Goals, 2028&ndash;2031</h3>
+      <span class="hint">directional, by calendar year</span>
+    </div>
+    <div class="panel-body">
+      <div class="chart-box h320 connected"><canvas id="longRangeGanttChart"></canvas></div>
+      <p class="panel-note">Later-stage goals that build on the 2027 plan. These are directional targets, not yet scheduled in detail.</p>
     </div>
   </div>
 </section>
@@ -1726,6 +1737,6 @@
 
 <!-- Cache-busting: bump ?v= on this line whenever app.js changes, so browsers/CDN don't keep serving a stale cached copy after a deploy. -->
 <script src="carto-key.js?v=1"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
